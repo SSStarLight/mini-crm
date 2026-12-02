@@ -35,11 +35,9 @@ document.querySelectorAll('[data-drag-scroll]').forEach((container) => {
         pointerStartX = event.clientX;
         scrollStart = container.scrollLeft;
         didDrag = false;
-        container.classList.add('is-dragging');
-        container.setPointerCapture(event.pointerId);
     });
 
-    container.addEventListener('pointermove', (event) => {
+    window.addEventListener('pointermove', (event) => {
         if (event.pointerId !== activePointerId) {
             return;
         }
@@ -48,6 +46,12 @@ document.querySelectorAll('[data-drag-scroll]').forEach((container) => {
 
         if (Math.abs(distance) > 4) {
             didDrag = true;
+            container.classList.add('is-dragging');
+
+            if (!container.hasPointerCapture(event.pointerId)) {
+                container.setPointerCapture(event.pointerId);
+            }
+
             event.preventDefault();
             container.scrollLeft = scrollStart - distance;
         }
@@ -69,8 +73,8 @@ document.querySelectorAll('[data-drag-scroll]').forEach((container) => {
         }
     };
 
-    container.addEventListener('pointerup', stopDragging);
-    container.addEventListener('pointercancel', stopDragging);
+    window.addEventListener('pointerup', stopDragging);
+    window.addEventListener('pointercancel', stopDragging);
     container.addEventListener('lostpointercapture', stopDragging);
     container.addEventListener('click', (event) => {
         if (!suppressClick) {
