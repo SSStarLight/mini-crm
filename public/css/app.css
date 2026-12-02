@@ -3311,27 +3311,3 @@ select option {
         transition-duration: .01ms;
     }
 }
-
-@media (max-width: 680px) {
-    .sidebar.expanded {
-        position: relative;
-        flex: 0 0 100%;
-        width: 100%;
-        min-width: 0;
-        height: auto;
-        padding: 13px 16px 10px;
-    }
-
-    .sidebar.expanded .sidebar-header,
-    .sidebar.expanded .sidebar-nav,
-    .sidebar.expanded .sidebar-footer {
-        width: 100%;
-        min-width: 0;
-    }
-}
-
-@media (max-width: 380px) {
-    .dashboard .stats {
-        grid-template-columns: 1fr;
-    }
-}
