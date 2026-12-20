@@ -24,9 +24,7 @@
         <div class="resource-heading-copy">
             <span class="welcome-label">OVERVIEW</span>
             <h1>Dashboard</h1>
-            <p class="muted">
-                Selamat datang kembali! Berikut ringkasan aktivitas CRM Anda.
-            </p>
+            <p class="muted">Selamat datang kembali! Berikut ringkasan aktivitas CRM Anda.</p>
         </div>
     </div>
 
@@ -80,10 +78,10 @@
             <div class="panel-heading">
                 <div>
                     <h3>Sales Pipeline</h3>
-                    <p>Pantau tahapan peluang penjualan Anda.</p>
+                    <p>Pantau tahapan seluruh peluang penjualan.</p>
                 </div>
 
-                <span class="panel-icon">▤</span>
+                <a class="activity-link" href="{{ route('pipeline.index') }}">Buka Pipeline <span>→</span></a>
             </div>
 
             <div class="pipeline-list">

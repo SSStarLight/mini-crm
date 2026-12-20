@@ -14,9 +14,9 @@ class ExampleTest extends TestCase
         $response->assertRedirectToRoute('login');
     }
 
-    public function test_homepage_ends_an_active_session_and_redirects_to_login(): void
+    public function test_homepage_redirects_an_active_admin_to_the_admin_portal(): void
     {
-        $user = (new User())->forceFill([
+        $user = (new User)->forceFill([
             'id' => 1,
             'username' => 'admin',
             'role' => 'Admin',
@@ -25,7 +25,7 @@ class ExampleTest extends TestCase
 
         $response = $this->get('/');
 
-        $response->assertRedirectToRoute('login');
-        $this->assertGuest();
+        $response->assertRedirectToRoute('admin.dashboard');
+        $this->assertAuthenticatedAs($user);
     }
 }

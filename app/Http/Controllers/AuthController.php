@@ -2,56 +2,58 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function show()
+    public function show(): View
     {
         return view('auth.login');
+    }
+
+    public function showSales(): View
+    {
+        return view('auth.sales-login');
     }
 
     public function redirectHomeToLogin(Request $request): RedirectResponse
     {
         if (Auth::check()) {
-            $this->endSession($request);
+            return $this->redirectToPortal();
         }
 
         return redirect()->route('login');
     }
 
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
+    {
+        return $this->authenticate($request, 'Admin');
+    }
+
+    public function loginSales(Request $request): RedirectResponse
+    {
+        return $this->authenticate($request, 'Sales');
+    }
+
+    private function authenticate(Request $request, string $role): RedirectResponse
     {
         $credentials = $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
-
+        if (Auth::attempt([...$credentials, 'role' => $role, 'account_status' => true])) {
             $request->session()->regenerate();
+            Auth::user()->forceFill(['last_login' => now()])->save();
 
-            // Memeriksa status akun
-            if (!Auth::user()->account_status) {
-                Auth::logout();
-
-                return back()->withErrors([
-                    'username' => 'Akun tidak aktif.'
-                ]);
-            }
-
-            // Memperbarui waktu login
-            Auth::user()->forceFill([
-                'last_login' => now()
-            ])->save();
-
-            return redirect()->intended('/dashboard');
+            return $this->redirectToPortal();
         }
 
         return back()->withErrors([
-            'username' => 'Username atau password salah.'
+            'username' => 'Akun atau password tidak sesuai dengan portal ini.',
         ])->onlyInput('username');
     }
 
@@ -68,5 +70,12 @@ class AuthController extends Controller
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+    }
+
+    private function redirectToPortal(): RedirectResponse
+    {
+        return Auth::user()->role === 'Sales'
+            ? redirect()->route('sales.dashboard')
+            : redirect()->route('admin.dashboard');
     }
 }

@@ -2,8 +2,9 @@
 
 namespace App\Models;
 
-use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 
 class User extends Authenticatable
 {
@@ -18,6 +19,7 @@ class User extends Authenticatable
         'phone',
         'account_status',
         'last_login',
+        'profile_photo',
     ];
 
     protected $hidden = [
@@ -39,17 +41,17 @@ class User extends Authenticatable
         return 'password_hash';
     }
 
-    public function contacts()
+    public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class, 'assigned_sales_id', 'id');
     }
 
-    public function leads()
+    public function leads(): HasMany
     {
         return $this->hasMany(Lead::class, 'assigned_sales_id', 'id');
     }
 
-    public function followups()
+    public function followups(): HasMany
     {
         return $this->hasMany(FollowUp::class, 'created_by', 'id');
     }

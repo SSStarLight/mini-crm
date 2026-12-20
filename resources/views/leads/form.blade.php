@@ -27,18 +27,53 @@
             </div>
         </div>
 
-        <label class="wide">
-            <span>Contact <span class="required">*</span></span>
-            <select name="contact_id" required>
-                <option value="">Pilih contact</option>
-                @foreach($contacts as $contact)
-                    <option value="{{ $contact->contact_id }}"
-                        @selected(old('contact_id', $lead->contact_id) == $contact->contact_id)>
-                        {{ $contact->contact_person }}{{ $contact->company_name ? ' — '.$contact->company_name : '' }}
-                    </option>
-                @endforeach
-            </select>
-        </label>
+        @if(auth()->user()->role === 'Sales')
+            <label>
+                <span>Nama Lead / Kontak <span class="required">*</span></span>
+                <input name="contact_person" required
+                       value="{{ old('contact_person', $contact->contact_person) }}"
+                       placeholder="Nama calon pelanggan">
+            </label>
+            <label>
+                Jenis Kontak <span class="required">*</span>
+                <select name="contact_type" required>
+                    @foreach(['Individual', 'Company'] as $type)
+                        <option value="{{ $type }}"
+                            @selected(old('contact_type', $contact->contact_type ?? 'Individual') === $type)>
+                            {{ $type === 'Individual' ? 'Perorangan' : 'Perusahaan' }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+            <label>
+                Nama Perusahaan
+                <input name="company_name" value="{{ old('company_name', $contact->company_name) }}"
+                       placeholder="Nama perusahaan">
+            </label>
+            <label>
+                Email
+                <input type="email" name="email" value="{{ old('email', $contact->email) }}"
+                       placeholder="nama@perusahaan.com">
+            </label>
+            <label>
+                Nomor Telepon
+                <input type="tel" name="phone" value="{{ old('phone', $contact->phone) }}"
+                       placeholder="Nomor telepon">
+            </label>
+        @else
+            <label class="wide">
+                <span>Contact <span class="required">*</span></span>
+                <select name="contact_id" required>
+                    <option value="">Pilih contact</option>
+                    @foreach($contacts as $availableContact)
+                        <option value="{{ $availableContact->contact_id }}"
+                            @selected(old('contact_id', $lead->contact_id) == $availableContact->contact_id)>
+                            {{ $availableContact->contact_person }}{{ $availableContact->company_name ? ' — '.$availableContact->company_name : '' }}
+                        </option>
+                    @endforeach
+                </select>
+            </label>
+        @endif
 
         <label>
             <span>Judul Lead <span class="required">*</span></span>
@@ -111,7 +146,7 @@
             </label>
         @endif
         <label class="wide">
-            Kebutuhan
+            {{ auth()->user()->role === 'Sales' ? 'Catatan / Kebutuhan' : 'Kebutuhan' }}
             <textarea name="requirement" placeholder="Jelaskan kebutuhan calon pelanggan">{{ old('requirement', $lead->requirement) }}</textarea>
         </label>
         <label class="wide">

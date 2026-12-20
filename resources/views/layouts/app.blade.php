@@ -11,7 +11,9 @@
     <div class="app-shell">
         <aside class="sidebar expanded" id="app-sidebar">
             <div class="sidebar-header">
-                <a class="brand" href="{{ route('dashboard') }}" aria-label="Ceria, ke Dashboard">
+                <a class="brand"
+                   href="{{ auth()->user()->role === 'Sales' ? route('sales.dashboard') : route('admin.dashboard') }}"
+                   aria-label="Ceria, ke Dashboard">
                     <span class="brand-mark" aria-hidden="true">😊</span>
                     <span class="brand-copy">
                         <strong>Ceria</strong>
@@ -26,11 +28,11 @@
 
             <span class="nav-caption">MENU UTAMA</span>
             <nav class="sidebar-nav" aria-label="Menu utama" data-drag-scroll>
-                <a class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}"
-                   href="{{ route('dashboard') }}"
+                <a class="nav-link {{ request()->routeIs('admin.dashboard', 'sales.dashboard', 'dashboard') ? 'is-active' : '' }}"
+                   href="{{ auth()->user()->role === 'Sales' ? route('sales.dashboard') : route('admin.dashboard') }}"
                    data-tooltip="Dashboard"
                    aria-label="Dashboard"
-                   @if(request()->routeIs('dashboard')) aria-current="page" @endif>
+                   @if(request()->routeIs('admin.dashboard', 'sales.dashboard', 'dashboard')) aria-current="page" @endif>
                     <span class="nav-icon" aria-hidden="true">⌂</span>
                     <span>Dashboard</span>
                 </a>
@@ -50,6 +52,14 @@
                     <span class="nav-icon" aria-hidden="true">↗</span>
                     <span>Leads</span>
                 </a>
+                <a class="nav-link {{ request()->routeIs('pipeline.*') ? 'is-active' : '' }}"
+                   href="{{ route('pipeline.index') }}"
+                   data-tooltip="Pipeline"
+                   aria-label="Pipeline"
+                   @if(request()->routeIs('pipeline.*')) aria-current="page" @endif>
+                    <span class="nav-icon" aria-hidden="true">▥</span>
+                    <span>Pipeline</span>
+                </a>
                 <a class="nav-link {{ request()->routeIs('followups.*') ? 'is-active' : '' }}"
                    href="{{ route('followups.index') }}"
                    data-tooltip="Follow-up"
@@ -58,15 +68,22 @@
                     <span class="nav-icon" aria-hidden="true">◷</span>
                     <span>Follow-up</span>
                 </a>
-                <a class="nav-link {{ request()->routeIs('reports.*') ? 'is-active' : '' }}"
-                   href="{{ route('reports.index') }}"
-                   data-tooltip="Laporan"
-                   aria-label="Laporan"
-                   @if(request()->routeIs('reports.*')) aria-current="page" @endif>
-                    <span class="nav-icon" aria-hidden="true">▤</span>
-                    <span>Laporan</span>
-                </a>
                 @if(auth()->user()->role === 'Admin')
+                    <a class="nav-link {{ request()->routeIs('reports.*') ? 'is-active' : '' }}"
+                       href="{{ route('reports.index') }}"
+                       data-tooltip="Laporan"
+                       aria-label="Laporan"
+                       @if(request()->routeIs('reports.*')) aria-current="page" @endif>
+                        <span class="nav-icon" aria-hidden="true">▤</span>
+                        <span>Laporan</span>
+                    </a>
+                    <a class="nav-link {{ request()->routeIs('admin.sales.*') ? 'is-active' : '' }}"
+                       href="{{ route('admin.sales.index') }}"
+                       data-tooltip="Pantau Sales"
+                       aria-label="Pantau Sales">
+                        <span class="nav-icon" aria-hidden="true">▥</span>
+                        <span>Pantau Sales</span>
+                    </a>
                     <a class="nav-link {{ request()->routeIs('users.*') ? 'is-active' : '' }}"
                        href="{{ route('users.index') }}"
                        data-tooltip="Pengguna"
@@ -99,7 +116,7 @@
         <main class="main">
             <header class="topbar">
                 <div>
-                    <span class="topbar-eyebrow">RUANG KERJA CERIA</span>
+                    <span class="topbar-eyebrow">PORTAL {{ strtoupper(auth()->user()->role) }} · RUANG KERJA CERIA</span>
                     <h1>Selamat datang, {{ auth()->user()->full_name ?? auth()->user()->username }}</h1>
                 </div>
                 <div class="topbar-date">

@@ -1,4 +1,33 @@
 <?php
+
 namespace App\Http\Controllers;
-use App\Models\{Contact,Lead,FollowUp}; use Illuminate\Support\Facades\DB;
-class DashboardController extends Controller { public function index(){ $user=auth()->user(); $leads=Lead::query(); if($user->role==='Sales')$leads->where('assigned_sales_id',$user->id); $counts=(clone $leads)->selectRaw("pipeline_status, COUNT(*) total")->groupBy('pipeline_status')->pluck('total','pipeline_status'); $contacts=Contact::query(); if($user->role==='Sales')$contacts->where('assigned_sales_id',$user->id); $followups=FollowUp::with(['lead.contact'])->whereDate('activity_datetime',today())->latest('activity_datetime')->take(6)->get(); if($user->role==='Sales')$followups=$followups->filter(fn($f)=>$f->lead && $f->lead->assigned_sales_id==$user->id); return view('dashboard.index',['totalContacts'=>$contacts->count(),'totalLeads'=>(clone $leads)->count(),'won'=>$counts['Won']??0,'lost'=>$counts['Lost']??0,'pipeline'=>$counts,'followups'=>$followups]); } }
+
+use App\Models\Contact;
+use App\Models\FollowUp;
+use App\Models\Lead;
+use Illuminate\Contracts\View\View;
+
+class DashboardController extends Controller
+{
+    public function index(): View
+    {
+        $leads = Lead::query();
+        $contacts = Contact::query();
+        $followups = FollowUp::with(['lead.contact'])
+            ->whereDate('activity_datetime', today());
+
+        $pipeline = (clone $leads)
+            ->selectRaw('pipeline_status, COUNT(*) total')
+            ->groupBy('pipeline_status')
+            ->pluck('total', 'pipeline_status');
+
+        return view('dashboard.index', [
+            'totalContacts' => $contacts->count(),
+            'totalLeads' => (clone $leads)->count(),
+            'won' => $pipeline['Won'] ?? 0,
+            'lost' => $pipeline['Lost'] ?? 0,
+            'pipeline' => $pipeline,
+            'followups' => $followups->latest('activity_datetime')->take(6)->get(),
+        ]);
+    }
+}

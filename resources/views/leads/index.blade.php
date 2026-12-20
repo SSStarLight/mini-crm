@@ -15,6 +15,9 @@
     </div>
 
     <form class="search resource-filter" method="GET" action="{{ route('leads.index') }}">
+        <label class="sr-only" for="lead-search">Cari Lead</label>
+        <input id="lead-search" type="search" name="q" value="{{ request('q') }}"
+               placeholder="Cari nama, perusahaan, atau kode Lead">
         <label class="sr-only" for="lead-status">Filter berdasarkan status</label>
         <select id="lead-status" name="status">
             <option value="">Semua status</option>
@@ -25,7 +28,7 @@
             @endforeach
         </select>
         <button class="btn" type="submit">Terapkan Filter</button>
-        @if(request('status'))
+        @if(request('status') || request('q'))
             <a class="btn" href="{{ route('leads.index') }}">Reset</a>
         @endif
     </form>

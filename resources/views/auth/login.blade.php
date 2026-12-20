@@ -20,7 +20,7 @@
         <div class="login-intro">
             <span class="login-eyebrow">SELAMAT DATANG KEMBALI</span>
             <h1>Senang bertemu<br>lagi dengan Anda.</h1>
-            <p>Masuk untuk melanjutkan mengelola hubungan pelanggan Anda.</p>
+            <p>Masuk ke Portal Admin untuk mengelola seluruh data CRM.</p>
         </div>
 
         @if($errors->any())
@@ -41,6 +41,7 @@
         </form>
 
         <p class="login-footer">Kelola pelanggan dengan lebih mudah dan penuh arti.</p>
+        <p class="login-footer">Sales? <a href="{{ route('sales.login') }}">Masuk ke Portal Sales</a></p>
     </main>
 </body>
 </html>

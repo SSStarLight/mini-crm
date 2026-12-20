@@ -36,10 +36,9 @@ document.querySelectorAll('[data-drag-scroll]').forEach((container) => {
         scrollStart = container.scrollLeft;
         didDrag = false;
         container.classList.add('is-dragging');
-        container.setPointerCapture(event.pointerId);
     });
 
-    container.addEventListener('pointermove', (event) => {
+    window.addEventListener('pointermove', (event) => {
         if (event.pointerId !== activePointerId) {
             return;
         }
@@ -69,9 +68,8 @@ document.querySelectorAll('[data-drag-scroll]').forEach((container) => {
         }
     };
 
-    container.addEventListener('pointerup', stopDragging);
-    container.addEventListener('pointercancel', stopDragging);
-    container.addEventListener('lostpointercapture', stopDragging);
+    window.addEventListener('pointerup', stopDragging);
+    window.addEventListener('pointercancel', stopDragging);
     container.addEventListener('click', (event) => {
         if (!suppressClick) {
             return;
